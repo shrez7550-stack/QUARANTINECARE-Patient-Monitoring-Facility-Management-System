@@ -1,0 +1,218 @@
+[
+  {
+    "id": "C101",
+    "claim_text": "Kylian Mbappe joins Real Madrid on a free transfer",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": "2024-06-03",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Blog citing MARCA/AS/COPE/The Athletic -- Tier 3 since the blog itself is not the primary outlet."
+  },
+  {
+    "id": "C102",
+    "claim_text": "Victor Osimhen completes deadline-day move to Chelsea",
+    "category": "Rumour",
+    "sport": "Football",
+    "confirmed_outcome_date": "2024-08-30",
+    "ground_truth_verdict": "Unsupported/Contradicted",
+    "reasoning_notes": "Tier 2 source directly reporting the deal failed before the deadline."
+  },
+  {
+    "id": "C103",
+    "claim_text": "Marcus Rashford's Barcelona loan is made permanent",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": null,
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "Reports personal terms agreed and fresh talks planned -- leans supportive."
+  },
+  {
+    "id": "C104",
+    "claim_text": "Bukayo Saka out until March 2025 after hamstring surgery",
+    "category": "Injury",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-04-01",
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "Manager's own estimate ('until March') reported via a Tier 2 outlet -- treated as a claim to verify, not an automatic official confirmation."
+  },
+  {
+    "id": "C105",
+    "claim_text": "Erling Haaland becomes fastest player to 100 Premier League goals",
+    "category": "Statistic",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-12-02",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1: the competition's own official site confirming the record directly."
+  },
+  {
+    "id": "C106",
+    "claim_text": "Manchester United appoint Ruben Amorim as head coach",
+    "category": "Announcement",
+    "sport": "Football",
+    "confirmed_outcome_date": "2024-11-01",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1: the club's own official press release."
+  },
+  {
+    "id": "C107",
+    "claim_text": "Victor Osimhen completes permanent transfer to Galatasaray",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-07-31",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 2 confirmation of a deal that follows on from C102's earlier collapsed Chelsea rumor -- shows the same player's claim resolving differently over time."
+  },
+  {
+    "id": "C108",
+    "claim_text": "Luis Diaz's goal vs Tottenham was correctly ruled out for offside",
+    "category": "Match Result",
+    "sport": "Football",
+    "confirmed_outcome_date": "2023-09-30",
+    "ground_truth_verdict": "Unsupported/Contradicted",
+    "reasoning_notes": "Tier 1 official body statement directly contradicting the on-field claim -- the goal call was wrong, not correct."
+  },
+  {
+    "id": "C109",
+    "claim_text": "Man Utd's second goal vs Nottingham Forest should have stood despite Mbeumo handball",
+    "category": "Match Result",
+    "sport": "Football",
+    "confirmed_outcome_date": "2026-05-19",
+    "ground_truth_verdict": "Unsupported/Contradicted",
+    "reasoning_notes": "Goal.com aggregating Telegraph reporting -- Tier 3 by publisher rule. Claim as phrased (goal was correctly given) is contradicted."
+  },
+  {
+    "id": "C110",
+    "claim_text": "Alexander Isak completes transfer from Newcastle to Liverpool",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-09-01",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1 official club confirmation on deadline day, British transfer record."
+  },
+  {
+    "id": "C111",
+    "claim_text": "Rodri ruled out for rest of 2024-25 season with ACL injury",
+    "category": "Injury",
+    "sport": "Football",
+    "confirmed_outcome_date": "2024-09-27",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 2 wire report quoting Pep Guardiola confirming ACL surgery and season-ending injury."
+  },
+  {
+    "id": "C112",
+    "claim_text": "Real Madrid are signing Enzo Fernandez from Chelsea",
+    "category": "Rumour",
+    "sport": "Football",
+    "confirmed_outcome_date": "2026-07-03",
+    "ground_truth_verdict": "Unsupported/Contradicted",
+    "reasoning_notes": "Tier 3 aggregator reporting unnamed-source interest -- the original rumour driving the claim."
+  },
+  {
+    "id": "C113",
+    "claim_text": "Mohamed Salah sets new Premier League record for goal involvements at a single club",
+    "category": "Statistic",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-12-13",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1 club site confirming the record with exact goal/assist tally (188 goals, 89 assists)."
+  },
+  {
+    "id": "C115",
+    "claim_text": "Jadon Sancho's loan at Chelsea is made permanent",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-06-03",
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "Tier 3 report that the buy obligation was mathematically triggered -- looked likely to become permanent at this point, hence partial support."
+  },
+  {
+    "id": "C116",
+    "claim_text": "Rodrygo to miss around 10 days with hamstring injury",
+    "category": "Injury",
+    "sport": "Football",
+    "confirmed_outcome_date": "2026-02-21",
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "Blog citing the club's own statement -- Tier 3 since it is not the primary outlet publishing it."
+  },
+  {
+    "id": "C118",
+    "claim_text": "Mbappe scores second-fastest hat-trick in Champions League history vs Olympiacos",
+    "category": "Statistic",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-11-26",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1 competition-organiser confirmation of the exact time (6:42) and ranking (second-fastest ever, behind Salah)."
+  },
+  {
+    "id": "C119",
+    "claim_text": "Ousmane Dembele wins the 2025 men's Ballon d'Or",
+    "category": "Announcement",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-09-22",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 2 wire-style report of the France Football ceremony result, with full season statistics (35 goals, 16 assists)."
+  },
+  {
+    "id": "C120",
+    "claim_text": "Endrick joins Lyon on loan from Real Madrid",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-12-23",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1 official club statement confirming the loan to Lyon until 30 June 2026."
+  },
+  {
+    "id": "C121",
+    "claim_text": "Neymar suffers meniscus injury, out for around three weeks",
+    "category": "Injury",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-12-22",
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "Tier 2 source-based report giving an initial ~3-week recovery estimate for the meniscus injury."
+  },
+  {
+    "id": "C122",
+    "claim_text": "Arsenal win the 2025-26 Premier League title",
+    "category": "Match Result",
+    "sport": "Football",
+    "confirmed_outcome_date": "2026-05-19",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 1 competition-organiser confirmation, with full table context (Arsenal 82 pts, Man City 78 pts)."
+  },
+  {
+    "id": "C123",
+    "claim_text": "Chelsea beat PSG 3-0 to win the 2025 FIFA Club World Cup final",
+    "category": "Match Result",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-07-13",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 2 wire report with full match detail (Palmer double, Joao Pedro goal) confirming the scoreline."
+  },
+  {
+    "id": "C124",
+    "claim_text": "Erling Haaland becomes first player in 30 years to score hat-tricks in each of a club's opening three league games",
+    "category": "Statistic",
+    "sport": "Football",
+    "confirmed_outcome_date": "2024-08-31",
+    "ground_truth_verdict": "Supported",
+    "reasoning_notes": "Tier 2 report confirming the record (most goals through 3 games of a PL season) with direct Guardiola quotes."
+  },
+  {
+    "id": "C125",
+    "claim_text": "Xabi Alonso leaves Real Madrid by mutual consent",
+    "category": "Announcement",
+    "sport": "Football",
+    "confirmed_outcome_date": "2026-01-13",
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "KEY FRAMING EXAMPLE: reports the club's official 'mutual agreement' wording but explicitly notes unnamed sources describe it as a dismissal -- the claim is technically what the club said, but contested."
+  },
+  {
+    "id": "C126",
+    "claim_text": "Manchester City sign Tijjani Reijnders from AC Milan",
+    "category": "Transfer",
+    "sport": "Football",
+    "confirmed_outcome_date": "2025-06-12",
+    "ground_truth_verdict": "Partially Supported",
+    "reasoning_notes": "Tier 2 wire report of an agreed deal (a team source confirmed) -- not yet a completed transfer at this point."
+  }
+]

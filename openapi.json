@@ -1,0 +1,931 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SportsLens API",
+    "description": "Evidence-Backed Credibility Assessment for Sports News \u2014 Academic Capstone API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "System health check",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "tags": [
+          "Analysis"
+        ],
+        "summary": "Analyze sports claim credibility",
+        "description": "Extracts claim, identifies entities, retrieves evidence, runs NLI, calculates ERS, and generates grounded explanation.",
+        "operationId": "analyze_claim_api_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Get recent analysis history",
+        "operationId": "list_history_api_history_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history/{analysis_id}": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Get full details of a specific past analysis",
+        "operationId": "get_analysis_detail_api_history__analysis_id__get",
+        "parameters": [
+          {
+            "name": "analysis_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Analysis Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evaluation/metrics": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Get comprehensive evaluation benchmarks and research metrics",
+        "description": "Evaluates the full SportsLens pipeline against Rajvardhan's Ground Truth Dataset.\nCalculates Retrieval, NLI, ERS Spearman rho, Baselines, and Ablations.",
+        "operationId": "get_evaluation_metrics_api_evaluation_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullEvaluationReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AblationResult": {
+        "properties": {
+          "variation": {
+            "type": "string",
+            "title": "Variation"
+          },
+          "f1_weight": {
+            "type": "number",
+            "title": "F1 Weight"
+          },
+          "f2_weight": {
+            "type": "number",
+            "title": "F2 Weight"
+          },
+          "f3_weight": {
+            "type": "number",
+            "title": "F3 Weight"
+          },
+          "f4_weight": {
+            "type": "number",
+            "title": "F4 Weight"
+          },
+          "f5_weight": {
+            "type": "number",
+            "title": "F5 Weight"
+          },
+          "spearman_rho": {
+            "type": "number",
+            "title": "Spearman Rho"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "delta_accuracy": {
+            "type": "number",
+            "title": "Delta Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variation",
+          "f1_weight",
+          "f2_weight",
+          "f3_weight",
+          "f4_weight",
+          "f5_weight",
+          "spearman_rho",
+          "accuracy",
+          "delta_accuracy"
+        ],
+        "title": "AblationResult"
+      },
+      "AnalyzeMetadata": {
+        "properties": {
+          "analysis_time_ms": {
+            "type": "integer",
+            "title": "Analysis Time Ms",
+            "description": "Total pipeline latency in milliseconds"
+          },
+          "retrieved_count": {
+            "type": "integer",
+            "title": "Retrieved Count",
+            "description": "Number of evidence articles retrieved",
+            "default": 0
+          },
+          "pipeline_version": {
+            "type": "string",
+            "title": "Pipeline Version",
+            "default": "1.0.0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_time_ms"
+        ],
+        "title": "AnalyzeMetadata"
+      },
+      "AnalyzeRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Text",
+            "description": "Sports headline or article claim to verify"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Unique analysis record identifier"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimOutput"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict",
+            "description": "Final verdict: SUPPORTED, PARTIALLY_SUPPORTED, CONTRADICTED, INSUFFICIENT_EVIDENCE"
+          },
+          "ers": {
+            "$ref": "#/components/schemas/ERSOutput"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "description": "Ranked retrieved evidence items"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation",
+            "description": "Structured, evidence-grounded explanation"
+          },
+          "bias": {
+            "$ref": "#/components/schemas/BiasOutput"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/AnalyzeMetadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim",
+          "verdict",
+          "ers",
+          "explanation",
+          "bias",
+          "metadata"
+        ],
+        "title": "AnalyzeResponse"
+      },
+      "BaselineComparison": {
+        "properties": {
+          "baseline_name": {
+            "type": "string",
+            "title": "Baseline Name"
+          },
+          "ers_spearman": {
+            "type": "number",
+            "title": "Ers Spearman"
+          },
+          "verdict_accuracy": {
+            "type": "number",
+            "title": "Verdict Accuracy"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline_name",
+          "ers_spearman",
+          "verdict_accuracy",
+          "notes"
+        ],
+        "title": "BaselineComparison"
+      },
+      "BiasOutput": {
+        "properties": {
+          "sensationalism_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Sensationalism Score",
+            "description": "Sensationalism/clickbait intensity (0=objective, 1=extreme clickbait)"
+          },
+          "language_quality_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Language Quality Score",
+            "description": "Inverse sensationalism factor F4 (1 - sensationalism_score)"
+          },
+          "indicators": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Indicators",
+            "description": "Categories of detected language patterns"
+          },
+          "detected_phrases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Detected Phrases",
+            "description": "Extracted sensational phrases or trigger words"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sensationalism_score",
+          "language_quality_score"
+        ],
+        "title": "BiasOutput"
+      },
+      "ClaimOutput": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Normalized claim statement"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityItem"
+            },
+            "type": "array",
+            "title": "Entities",
+            "description": "Extracted named sports entities"
+          },
+          "claim_type": {
+            "type": "string",
+            "title": "Claim Type",
+            "description": "Category: Transfer, Injury, Match Result, Statistic, Announcement, Rumour",
+            "default": "General"
+          },
+          "sport": {
+            "type": "string",
+            "title": "Sport",
+            "description": "Sport discipline",
+            "default": "Football"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "ClaimOutput"
+      },
+      "ERSFactorsOutput": {
+        "properties": {
+          "official_confirmation": {
+            "type": "number",
+            "title": "Official Confirmation",
+            "description": "F1: Official confirmation score (0.0 - 1.0 internally, 0-100 external)"
+          },
+          "trusted_coverage": {
+            "type": "number",
+            "title": "Trusted Coverage",
+            "description": "F2: Trusted publisher coverage score (0.0 - 1.0)"
+          },
+          "cross_source_agreement": {
+            "type": "number",
+            "title": "Cross Source Agreement",
+            "description": "F3: Cross-source agreement score (0.0 - 1.0)"
+          },
+          "clickbait": {
+            "type": "number",
+            "title": "Clickbait",
+            "description": "F4: Language quality / inverse sensationalism score (0.0 - 1.0)"
+          },
+          "recency": {
+            "type": "number",
+            "title": "Recency",
+            "description": "F5: Temporal recency score (0.0 - 1.0)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "official_confirmation",
+          "trusted_coverage",
+          "cross_source_agreement",
+          "clickbait",
+          "recency"
+        ],
+        "title": "ERSFactorsOutput"
+      },
+      "ERSMetrics": {
+        "properties": {
+          "spearman_correlation": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Spearman Correlation",
+            "description": "Rank correlation with ground truth"
+          },
+          "mae": {
+            "type": "number",
+            "title": "Mae",
+            "description": "Mean Absolute Error between predicted and normalized ground truth"
+          },
+          "exact_agreement": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Exact Agreement",
+            "description": "Accuracy of verdict classification vs ground truth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spearman_correlation",
+          "mae",
+          "exact_agreement"
+        ],
+        "title": "ERSMetrics"
+      },
+      "ERSOutput": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "description": "Overall Evidence Reliability Score (0 - 100)"
+          },
+          "factors": {
+            "$ref": "#/components/schemas/ERSFactorsOutput"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula",
+            "default": "Score = 100 * (0.35*F1 + 0.25*F2 + 0.20*F3 + 0.10*F4 + 0.10*F5)"
+          },
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights",
+            "default": {
+              "F1_official_confirmation": 0.35,
+              "F2_trusted_publisher_coverage": 0.25,
+              "F3_cross_source_agreement": 0.2,
+              "F4_language_quality": 0.1,
+              "F5_recency": 0.1
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "factors"
+        ],
+        "title": "ERSOutput"
+      },
+      "EntityItem": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Surface entity text"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Entity category: PERSON, TEAM, CLUB, LEAGUE, STATISTIC, DATE, VENUE"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "label"
+        ],
+        "title": "EntityItem"
+      },
+      "ErrorCategoryCount": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "percentage": {
+            "type": "number",
+            "title": "Percentage"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Examples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "count",
+          "percentage"
+        ],
+        "title": "ErrorCategoryCount"
+      },
+      "EvidenceItem": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Name of the news publisher or official body"
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline",
+            "description": "Article headline"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "URL to the original article"
+          },
+          "tier": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Tier",
+            "description": "Source credibility tier (1=Official, 2=Trusted wire/press, 3=Aggregator/blog)"
+          },
+          "published_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Date",
+            "description": "ISO publication date YYYY-MM-DD"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet",
+            "description": "Evidence content snippet or excerpt"
+          },
+          "relationship": {
+            "type": "string",
+            "title": "Relationship",
+            "description": "NLI relationship: SUPPORTED, CONTRADICTED, or INSUFFICIENT"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "description": "NLI confidence score"
+          },
+          "similarity_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Similarity Score",
+            "description": "Semantic similarity score to the claim",
+            "default": 0.0
+          },
+          "retrieval_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieval Rank",
+            "description": "Position in retrieved evidence list"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "headline",
+          "url",
+          "tier",
+          "relationship",
+          "confidence"
+        ],
+        "title": "EvidenceItem"
+      },
+      "FullEvaluationReport": {
+        "properties": {
+          "dataset_size": {
+            "type": "integer",
+            "title": "Dataset Size"
+          },
+          "train_size": {
+            "type": "integer",
+            "title": "Train Size"
+          },
+          "dev_size": {
+            "type": "integer",
+            "title": "Dev Size"
+          },
+          "test_size": {
+            "type": "integer",
+            "title": "Test Size"
+          },
+          "retrieval": {
+            "$ref": "#/components/schemas/RetrievalMetrics"
+          },
+          "nli": {
+            "$ref": "#/components/schemas/NLIMetrics"
+          },
+          "ers": {
+            "$ref": "#/components/schemas/ERSMetrics"
+          },
+          "baselines": {
+            "items": {
+              "$ref": "#/components/schemas/BaselineComparison"
+            },
+            "type": "array",
+            "title": "Baselines"
+          },
+          "ablations": {
+            "items": {
+              "$ref": "#/components/schemas/AblationResult"
+            },
+            "type": "array",
+            "title": "Ablations"
+          },
+          "error_analysis": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorCategoryCount"
+            },
+            "type": "array",
+            "title": "Error Analysis"
+          },
+          "system_latency": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "System Latency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset_size",
+          "train_size",
+          "dev_size",
+          "test_size",
+          "retrieval",
+          "nli",
+          "ers",
+          "baselines",
+          "ablations",
+          "error_analysis",
+          "system_latency"
+        ],
+        "title": "FullEvaluationReport"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NLIMetrics": {
+        "properties": {
+          "accuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Accuracy"
+          },
+          "macro_precision": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Macro Precision"
+          },
+          "macro_recall": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Macro Recall"
+          },
+          "macro_f1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Macro F1"
+          },
+          "per_class_f1": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Per Class F1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accuracy",
+          "macro_precision",
+          "macro_recall",
+          "macro_f1"
+        ],
+        "title": "NLIMetrics"
+      },
+      "RetrievalMetrics": {
+        "properties": {
+          "precision_at_3": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Precision At 3"
+          },
+          "precision_at_5": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Precision At 5"
+          },
+          "recall_at_5": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Recall At 5"
+          },
+          "mrr": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mrr",
+            "description": "Mean Reciprocal Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "precision_at_3",
+          "precision_at_5",
+          "recall_at_5",
+          "mrr"
+        ],
+        "title": "RetrievalMetrics"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
