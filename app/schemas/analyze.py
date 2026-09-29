@@ -60,8 +60,13 @@ class AnalyzeResponse(BaseModel):
     id: Optional[str] = Field(None, description="Unique analysis record identifier")
     claim: ClaimOutput
     verdict: str = Field(..., description="Final verdict: SUPPORTED, PARTIALLY_SUPPORTED, CONTRADICTED, INSUFFICIENT_EVIDENCE")
+    status: Optional[str] = Field(None, description="UI verdict badge state")
+    summary: Optional[str] = Field(None, description="1-line plain-language summary for frontend card header")
     ers: ERSOutput
+    factors_list: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="UI-ready factor cards matching frontend format")
     evidence: List[EvidenceItem] = Field(default_factory=list, description="Ranked retrieved evidence items")
+    frontend_evidence: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="UI-formatted evidence items")
     explanation: str = Field(..., description="Structured, evidence-grounded explanation")
     bias: BiasOutput
+    pipeline_stages: Optional[List[List[str]]] = Field(default_factory=list, description="Pipeline stage markers")
     metadata: AnalyzeMetadata

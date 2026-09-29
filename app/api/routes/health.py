@@ -11,6 +11,7 @@ router = APIRouter(prefix="/api", tags=["Health"])
 
 
 @router.get("/health", status_code=status.HTTP_200_OK, summary="System health check")
+@router.get("/healthz", status_code=status.HTTP_200_OK, summary="Kubernetes/Replit health check")
 def health_check(db: Session = Depends(get_db)):
     db_status = "connected"
     try:

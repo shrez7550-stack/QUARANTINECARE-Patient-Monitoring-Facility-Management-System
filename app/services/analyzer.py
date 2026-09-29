@@ -149,6 +149,85 @@ class AnalysisOrchestrator:
             db.rollback()
             logger.error(f"[{analysis_id}] Failed to persist analysis record: {e}")
 
+        # Generate UI summary and helper structures for Replit frontend
+        if verdict == "SUPPORTED":
+            summary_text = "Official confirmation verified · Strong cross-source agreement"
+        elif verdict == "CONTRADICTED":
+            summary_text = "Official denial retrieved · Claim directly refuted by credible sources"
+        elif verdict == "PARTIALLY_SUPPORTED":
+            summary_text = "Event corroborated · Specific terms or timeline unconfirmed"
+        else:
+            summary_text = "Insufficient evidence retrieved to establish or refute the claim"
+
+        factors_list = [
+            {
+                "name": "Official Confirmation",
+                "weight": "35%",
+                "value": int(round(factors["official_confirmation"] * 100)),
+                "note": "Tier 1 official statement verified." if factors["official_confirmation"] >= 0.8 else (
+                    "Direct official denial." if factors["official_confirmation"] == 0 else "Absence of official confirmation."
+                ),
+                "color": "green" if factors["official_confirmation"] >= 0.8 else ("red" if factors["official_confirmation"] == 0 else "amber")
+            },
+            {
+                "name": "Trusted Publisher Coverage",
+                "weight": "25%",
+                "value": int(round(factors["trusted_coverage"] * 100)),
+                "note": "Multi-source coverage from Tier 1/2 publishers." if factors["trusted_coverage"] >= 0.8 else "Limited trusted publisher coverage.",
+                "color": "blue" if factors["trusted_coverage"] >= 0.8 else "amber"
+            },
+            {
+                "name": "Cross-Source Agreement",
+                "weight": "20%",
+                "value": int(round(factors["cross_source_agreement"] * 100)),
+                "note": "Independent sources corroborate the claim." if factors["cross_source_agreement"] >= 0.7 else (
+                    "Conflicting reports detected." if factors["cross_source_agreement"] < 0.3 else "Mixed reporting."
+                ),
+                "color": "teal" if factors["cross_source_agreement"] >= 0.7 else "amber"
+            },
+            {
+                "name": "Language Quality",
+                "weight": "10%",
+                "value": int(round(factors["clickbait"] * 100)),
+                "note": "Objective sports reporting tone." if factors["clickbait"] >= 0.8 else "Headline contains sensational or curiosity-gap patterns.",
+                "color": "blue" if factors["clickbait"] >= 0.8 else "red"
+            },
+            {
+                "name": "Recency",
+                "weight": "10%",
+                "value": int(round(factors["recency"] * 100)),
+                "note": "Fresh reporting relative to claim timeline.",
+                "color": "purple"
+            }
+        ]
+
+        pipeline_stages = [
+            ["ARTICLE", "Headline / claim detected"],
+            ["CLAIM", f"{claim_type} claim extracted"],
+            ["NER", f"{len(entities)} sports entities identified"],
+            ["RAG", f"{len(evidence_items)} evidence sources retrieved"],
+            ["NLI", "Inference & contradiction check complete"],
+            ["ERS", f"ERS computed ({ers_score}/100)"],
+            ["EXPLANATION", "Grounded explanation generated"]
+        ]
+
+        frontend_evidence = [
+            {
+                "id": f"ev-{i}",
+                "source": item["source"],
+                "tier": f"TIER {item['tier']}",
+                "status": "✓ CONFIRMED" if item["relationship"] == "SUPPORTED" else (
+                    "✕ CONTRADICTED" if item["relationship"] == "CONTRADICTED" else "~ INSUFFICIENT"
+                ),
+                "relation": item["relationship"].capitalize(),
+                "time": item.get("published_date") or "Recent",
+                "snippet": item["headline"],
+                "detail": item.get("snippet") or item["headline"],
+                "url": item["url"]
+            }
+            for i, item in enumerate(evidence_items, start=1)
+        ]
+
         # 8. Build API Response
         return AnalyzeResponse(
             id=analysis_id,
@@ -159,13 +238,18 @@ class AnalysisOrchestrator:
                 sport=sport
             ),
             verdict=verdict,
+            status="UNVERIFIED" if verdict == "INSUFFICIENT_EVIDENCE" else verdict,
+            summary=summary_text,
             ers=ERSOutput(
                 score=ers_score,
                 factors=ERSFactorsOutput(**factors)
             ),
+            factors_list=factors_list,
             evidence=[EvidenceItem(**item) for item in evidence_items],
+            frontend_evidence=frontend_evidence,
             explanation=explanation,
             bias=BiasOutput(**bias_res),
+            pipeline_stages=pipeline_stages,
             metadata=AnalyzeMetadata(
                 analysis_time_ms=latency_ms,
                 retrieved_count=len(evidence_items)

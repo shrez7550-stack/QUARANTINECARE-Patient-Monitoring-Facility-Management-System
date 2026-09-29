@@ -6,6 +6,25 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/healthz": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Kubernetes/Replit health check",
+        "operationId": "health_check_api_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -303,8 +322,48 @@
             "title": "Verdict",
             "description": "Final verdict: SUPPORTED, PARTIALLY_SUPPORTED, CONTRADICTED, INSUFFICIENT_EVIDENCE"
           },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "UI verdict badge state"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary",
+            "description": "1-line plain-language summary for frontend card header"
+          },
           "ers": {
             "$ref": "#/components/schemas/ERSOutput"
+          },
+          "factors_list": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factors List",
+            "description": "UI-ready factor cards matching frontend format"
           },
           "evidence": {
             "items": {
@@ -314,6 +373,22 @@
             "title": "Evidence",
             "description": "Ranked retrieved evidence items"
           },
+          "frontend_evidence": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frontend Evidence",
+            "description": "UI-formatted evidence items"
+          },
           "explanation": {
             "type": "string",
             "title": "Explanation",
@@ -321,6 +396,24 @@
           },
           "bias": {
             "$ref": "#/components/schemas/BiasOutput"
+          },
+          "pipeline_stages": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Stages",
+            "description": "Pipeline stage markers"
           },
           "metadata": {
             "$ref": "#/components/schemas/AnalyzeMetadata"

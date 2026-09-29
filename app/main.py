@@ -74,6 +74,11 @@ app.include_router(history.router)
 app.include_router(evaluation.router)
 
 
+@app.get("/healthz", include_in_schema=False)
+def root_healthz():
+    return {"status": "ok"}
+
+
 @app.get("/", include_in_schema=False)
 def root():
     return {
