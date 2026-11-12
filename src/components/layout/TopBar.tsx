@@ -6,16 +6,13 @@ import { UserRole } from '@/types';
 import {
   Activity,
   AlertTriangle,
-  Award,
   CheckCircle2,
   ChevronDown,
-  Clock,
-  Flame,
-  HelpCircle,
   RefreshCw,
   Shield,
+  ShieldCheck,
   Stethoscope,
-  UserCheck,
+  Thermometer,
   Users
 } from 'lucide-react';
 import { AcceptanceTestRunnerModal } from '@/components/common/AcceptanceTestRunnerModal';
@@ -35,11 +32,22 @@ export function TopBar() {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showTestModal, setShowTestModal] = useState(false);
 
+  const handlePortalSwitch = (role: UserRole) => {
+    switchRole(role);
+    if (role === 'NURSE') {
+      navigateTo('NURSE_DASHBOARD');
+    } else if (role === 'DOCTOR') {
+      navigateTo('DOCTOR_DASHBOARD');
+    } else {
+      navigateTo('ADMIN_DASHBOARD');
+    }
+  };
+
   const roles: { role: UserRole; label: string; icon: any; desc: string; badge: string }[] = [
     {
       role: 'NURSE',
-      label: 'Nurse Sarah Jenkins',
-      icon: Activity,
+      label: 'Nurse Sarah Jenkins, RN',
+      icon: Thermometer,
       desc: 'Triage & Temperature Tracking',
       badge: `${metrics.pendingTemperaturesToday} Pending Temps`
     },
@@ -61,28 +69,35 @@ export function TopBar() {
 
   return (
     <>
-      <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 flex items-center justify-between px-6 shadow-sm">
-        {/* Left: Branding & Page title */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+      <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 shadow-sm">
+        {/* Left: Branding & Capacity */}
+        <div className="flex items-center gap-3">
+          <div
+            onClick={() => navigateTo('GENERAL_DASHBOARD')}
+            className="flex items-center gap-2.5 cursor-pointer group"
+          >
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
               <Activity className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-slate-900 tracking-tight text-lg">QUARANTINE<span className="text-blue-600">CARE</span></span>
-                <span className="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-200 tracking-wide uppercase">
-                  v1.0 • Demo
+                <span className="font-extrabold text-slate-900 tracking-tight text-lg">
+                  QUARANTINE<span className="text-blue-600">CARE</span>
+                </span>
+                <span className="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-200 tracking-wide uppercase">
+                  Hospital System
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium">Patient Monitoring & Facility Management</p>
+              <p className="text-[11px] text-slate-500 font-medium hidden sm:block">
+                Patient Monitoring & Facility Management
+              </p>
             </div>
           </div>
 
-          <div className="hidden lg:block h-8 w-px bg-slate-200 mx-2" />
+          <div className="hidden xl:block h-7 w-px bg-slate-200 mx-2" />
 
-          {/* Quick Capacity Pill */}
-          <div className="hidden md:flex items-center gap-2 text-xs">
+          {/* Bed Capacity Pill */}
+          <div className="hidden lg:flex items-center gap-2 text-xs">
             <div
               className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold border ${
                 metrics.isCapacityFull
@@ -98,7 +113,7 @@ export function TopBar() {
             </div>
 
             {metrics.isMortalityExceeded && (
-              <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full font-medium animate-pulse">
+              <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full font-medium">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                 <span>Mortality: {metrics.mortalityRate}% (&gt;15% Benchmark)</span>
               </div>
@@ -106,50 +121,107 @@ export function TopBar() {
           </div>
         </div>
 
-        {/* Right: Actions, Role Switcher, Assessment & Reset */}
-        <div className="flex items-center gap-3">
-          {/* TPM Assessment Solution Button */}
+        {/* Center: Role Section Portal Tabs */}
+        <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
           <button
-            onClick={() => navigateTo('TPM_ASSESSMENT_HUB')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              currentScreen === 'TPM_ASSESSMENT_HUB'
-                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30 ring-2 ring-indigo-300'
-                : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200'
+            onClick={() => handlePortalSwitch('NURSE')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              currentRole === 'NURSE'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
-            title="View FactWise Technical Product Manager Assessment answers (Q1-Q4)"
           >
-            <Award className="h-4 w-4" />
-            <span className="hidden sm:inline">FactWise TPM Q1-Q4</span>
+            <Thermometer className="h-3.5 w-3.5" />
+            <span>Nurse Section</span>
+            {metrics.pendingTemperaturesToday > 0 && (
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
+                  currentRole === 'NURSE'
+                    ? 'bg-blue-800 text-blue-100'
+                    : 'bg-amber-100 text-amber-800 border border-amber-200'
+                }`}
+              >
+                {metrics.pendingTemperaturesToday}
+              </span>
+            )}
           </button>
 
-          {/* Acceptance Test Runner Modal Button */}
+          <button
+            onClick={() => handlePortalSwitch('DOCTOR')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              currentRole === 'DOCTOR'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+            }`}
+          >
+            <Stethoscope className="h-3.5 w-3.5" />
+            <span>Doctor Section</span>
+            {metrics.readyForDoctorVisitToday > 0 && (
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
+                  currentRole === 'DOCTOR'
+                    ? 'bg-emerald-800 text-emerald-100'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                }`}
+              >
+                {metrics.readyForDoctorVisitToday}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => handlePortalSwitch('ADMINISTRATOR')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              currentRole === 'ADMINISTRATOR'
+                ? 'bg-purple-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+            }`}
+          >
+            <Shield className="h-3.5 w-3.5" />
+            <span>Admin Section</span>
+            {metrics.pendingDischargeRecommendationsCount > 0 && (
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
+                  currentRole === 'ADMINISTRATOR'
+                    ? 'bg-purple-800 text-purple-100'
+                    : 'bg-purple-100 text-purple-800 border border-purple-200'
+                }`}
+              >
+                {metrics.pendingDischargeRecommendationsCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Right: Operational Actions & User Profile */}
+        <div className="flex items-center gap-2.5">
+          {/* Acceptance Test Runner */}
           <button
             onClick={() => setShowTestModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all"
-            title="Execute interactive acceptance test suite"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all"
+            title="Execute automated verification test suite"
           >
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            <span className="hidden sm:inline">Verify Tests (1-12)</span>
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="hidden md:inline">Run System Tests</span>
           </button>
 
           {/* Reset Demo Data Button */}
           <button
             onClick={() => setShowResetConfirm(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-all"
+            className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg border border-slate-200 transition-all"
             title="Reset demo data to 74 patients full capacity"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Reset Demo</span>
           </button>
 
-          {/* Role Switcher Dropdown */}
+          {/* User Profile Pill */}
           <div className="relative">
             <button
               onClick={() => setShowRoleMenu(!showRoleMenu)}
-              className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-all text-left"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-all text-left"
             >
               <div
-                className={`h-8 w-8 rounded-lg flex items-center justify-center font-bold text-xs text-white ${
+                className={`h-7 w-7 rounded-lg flex items-center justify-center font-bold text-xs text-white ${
                   currentRole === 'NURSE'
                     ? 'bg-blue-600'
                     : currentRole === 'DOCTOR'
@@ -159,26 +231,15 @@ export function TopBar() {
               >
                 {currentUser.avatarInitials}
               </div>
-              <div className="hidden sm:block">
-                <div className="flex items-center gap-1">
-                  <span className="text-xs font-bold text-slate-900">{currentUser.name}</span>
-                  <ChevronDown className="h-3 w-3 text-slate-400" />
-                </div>
-                <div className="flex items-center gap-1">
-                  <span
-                    className={`inline-block h-1.5 w-1.5 rounded-full ${
-                      currentRole === 'NURSE'
-                        ? 'bg-blue-500'
-                        : currentRole === 'DOCTOR'
-                        ? 'bg-emerald-500'
-                        : 'bg-purple-500'
-                    }`}
-                  />
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
-                    Role: {currentRole}
-                  </span>
-                </div>
+              <div className="hidden sm:block text-left">
+                <span className="text-xs font-bold text-slate-900 block leading-tight truncate max-w-[120px]">
+                  {currentUser.name}
+                </span>
+                <span className="text-[10px] text-slate-500 block leading-none font-semibold">
+                  {currentUser.title}
+                </span>
               </div>
+              <ChevronDown className="h-3 w-3 text-slate-400" />
             </button>
 
             {/* Dropdown Menu */}
@@ -191,14 +252,16 @@ export function TopBar() {
                 <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50">
                   <div className="px-3 py-2 border-b border-slate-100 mb-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Switch Role (Demo Mode)
+                      Active User Profile
                     </p>
-                    <p className="text-xs text-slate-500">
-                      Evaluator can freely switch roles to test specific permissions & workflows.
-                    </p>
+                    <p className="text-xs font-bold text-slate-900 mt-0.5">{currentUser.name}</p>
+                    <p className="text-[11px] text-slate-500">{currentUser.email}</p>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="p-1.5 space-y-1">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase px-2 py-1">
+                      Switch Role Portal
+                    </p>
                     {roles.map((r) => {
                       const Icon = r.icon;
                       const isSelected = currentRole === r.role;
@@ -206,38 +269,20 @@ export function TopBar() {
                         <button
                           key={r.role}
                           onClick={() => {
-                            switchRole(r.role);
+                            handlePortalSwitch(r.role);
                             setShowRoleMenu(false);
                           }}
-                          className={`w-full flex items-start gap-3 p-2.5 rounded-lg text-left transition-all ${
+                          className={`w-full flex items-center justify-between p-2 rounded-lg text-left text-xs font-semibold transition-all ${
                             isSelected
-                              ? 'bg-blue-50 text-blue-900 border border-blue-200'
+                              ? 'bg-blue-50 text-blue-900 font-bold border border-blue-200'
                               : 'hover:bg-slate-50 text-slate-700'
                           }`}
                         >
-                          <div
-                            className={`p-1.5 rounded-md mt-0.5 ${
-                              r.role === 'NURSE'
-                                ? 'bg-blue-100 text-blue-700'
-                                : r.role === 'DOCTOR'
-                                ? 'bg-emerald-100 text-emerald-700'
-                                : 'bg-purple-100 text-purple-700'
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" />
+                          <div className="flex items-center gap-2">
+                            <Icon className="h-4 w-4 text-slate-500" />
+                            <span>{r.label}</span>
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold truncate">{r.label}</span>
-                              {isSelected && (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-blue-600 flex-shrink-0" />
-                              )}
-                            </div>
-                            <p className="text-[11px] text-slate-500">{r.desc}</p>
-                            <span className="inline-block mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                              {r.badge}
-                            </span>
-                          </div>
+                          {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />}
                         </button>
                       );
                     })}
@@ -262,11 +307,11 @@ export function TopBar() {
             </p>
             <ul className="text-xs text-slate-600 mt-3 space-y-1.5 bg-slate-50 p-3 rounded-lg border border-slate-200">
               <li>• Exactly 74 active patients (100% capacity, 0 available beds)</li>
-              <li>• QC-001 awaiting temperature today (ready for Test 1 & 2)</li>
-              <li>• QC-002 temperature recorded today (ready for Test 3 & 4)</li>
-              <li>• QC-003 with 3 consecutive fever-free days (ready for Test 5 & 8)</li>
-              <li>• QC-004 fever spike demonstration (ready for Test 6)</li>
-              <li>• QC-005 missing record demonstration (ready for Test 7)</li>
+              <li>• QC-001 awaiting temperature today</li>
+              <li>• QC-002 temperature recorded today (ready for doctor round)</li>
+              <li>• QC-003 with 3 consecutive fever-free days (eligible for discharge)</li>
+              <li>• QC-004 fever spike demonstration (streak reset)</li>
+              <li>• QC-005 missing record demonstration (streak broken)</li>
             </ul>
 
             <div className="flex items-center justify-end gap-3 mt-6">

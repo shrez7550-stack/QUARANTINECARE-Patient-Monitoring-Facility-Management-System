@@ -21,7 +21,6 @@ import { FacilitySettingsScreen } from '@/components/screens/FacilitySettingsScr
 import { AuditLogScreen } from '@/components/screens/AuditLogScreen';
 import { PatientDirectoryScreen } from '@/components/screens/PatientDirectoryScreen';
 import { PatientDetailScreen } from '@/components/screens/PatientDetailScreen';
-import { TpmAssessmentScreen } from '@/components/screens/TpmAssessmentScreen';
 
 function MainAppShell() {
   const { currentScreen } = useApp();
@@ -58,8 +57,6 @@ function MainAppShell() {
         return <PatientDirectoryScreen />;
       case 'PATIENT_DETAILS':
         return <PatientDetailScreen />;
-      case 'TPM_ASSESSMENT_HUB':
-        return <TpmAssessmentScreen />;
       default:
         return <GeneralDashboardScreen />;
     }

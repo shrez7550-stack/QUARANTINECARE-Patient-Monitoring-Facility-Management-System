@@ -286,27 +286,6 @@ export function GeneralDashboardScreen() {
         </div>
       </div>
 
-      {/* FactWise TPM Assessment Banner */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
-            <Award className="h-5 w-5" />
-          </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900">FactWise Technical Product Manager Submission</h4>
-            <p className="text-xs text-slate-600">
-              Complete solutions to Q1 (User Types), Q2 (Functional App), Q3 (Logical Constraints), and Q4 (Sprint Knapsack Optimization).
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => navigateTo('TPM_ASSESSMENT_HUB')}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
-        >
-          View TPM Solutions &rarr;
-        </button>
-      </div>
-
       {/* Live Operational Audit Feed */}
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div className="flex items-center justify-between mb-4">

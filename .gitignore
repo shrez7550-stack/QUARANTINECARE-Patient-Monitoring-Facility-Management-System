@@ -32,3 +32,4 @@ data/sportslens.db
 .idea/
 .vscode/
 
+.vercel
