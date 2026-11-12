@@ -1,266 +1,167 @@
-# SportsLens Backend & AI Pipeline
-**Evidence-Backed Credibility Assessment for Sports News**  
-*Capstone Project — Department of Computer Engineering, MPSTME, NMIMS Mumbai*
+# QUARANTINECARE
+### Patient Monitoring and Facility Management System
+
+> **Developed for the FactWise Technical Product Manager Campus Assessment**  
+> *A production-ready Next.js, React, TypeScript, and Tailwind CSS enterprise healthcare application designed for viral quarantine operations, clinical triage, physician round coordination, 3-day fever-free discharge verification, and epidemiological surveillance.*
 
 ---
 
-## 1. Project Overview
+## 🏥 Executive Summary & Business Context
 
-SportsLens is an explainable credibility assessment engine for sports journalism. Instead of returning opaque binary "Real/Fake" predictions, SportsLens extracts claims, retrieves tiered evidence, runs Natural Language Inference (NLI), calculates an inspectable **Evidence Reliability Score (ERS)**, and synthesizes grounded explanations.
+QuarantineCare solves the critical operational breakdowns of a 74-bed viral quarantine and treatment facility operating under severe resource constraints:
 
-### Team Ownership
-- **Shreyash Mistry** (Lead): Backend architecture, AI/ML pipeline, RAG, NLI, ERS scoring, database, and API integration.
-- **Yug Marfatia**: Literature review, research foundation, and theoretical framing.
-- **Rajvardhan Rao Rathour**: Ground-truth dataset creation, source tiering, and claim annotation.
-- **Parth Ruparelia**: Research evaluation methodology, baselines, and ablation framework.
-- **Mentor**: Dr. Surpiya Agarwal, Computer Engineering Department.
+- **Bed Capacity:** Maximum capacity of 74 patients, operating at 100% occupancy.
+- **Virus Characteristics:** Primary symptom is prolonged fever; treatment mortality benchmark ceiling is **15%**, and target treatment success floor is **85%**.
+- **Clinical Discharge Criterion:** A patient is considered cured once they have reported **three full consecutive calendar days without fever**.
+- **Daily Operating Rhythm:** Every active patient must receive a morning temperature measurement from a nurse, followed subsequently by a doctor bedside round on the same day.
 
----
-
-## 2. Core Architecture & Pipeline
-
-```mermaid
-flowchart TD
-    Client["Client / Replit Chrome Extension"] -->|"POST /api/analyze"| API["FastAPI Router"]
-    API --> Orchestrator["Analysis Orchestrator"]
-    Orchestrator --> Extractor["Claim Extractor & Sports NER"]
-    Orchestrator --> Clickbait["Clickbait & Sensationalism Detector (F4)"]
-    Orchestrator --> Retrieval["Evidence Retrieval & Ranking (Tier 1/2/3)"]
-    Orchestrator --> NLI["Natural Language Inference (NLI)"]
-    Orchestrator --> ERS["Evidence Reliability Score (ERS) Engine"]
-    Orchestrator --> Explainer["Grounded Explanation Generator"]
-    ERS --> Verdict["Evidence-Aware Verdict"]
-    Explainer --> Response["Structured JSON Response"]
-    Response --> API
-```
+### Problems Solved:
+1. **No More Lost Paper Journals:** Temperatures were manually jotted down in notebooks with no real-time status.
+2. **Eliminated Duplicate & Missed Measurements:** Nurses now work from an active queue that blocks duplicate entries on the same day.
+3. **Sequenced Doctor Bedside Rounds:** Doctors are physically prevented from conducting bedside visits before nursing vitals are recorded, saving valuable physician time.
+4. **Automated 3-Day Fever-Free Streak Evaluation:** Cured patients are immediately flagged for discharge, freeing beds promptly.
+5. **Capacity Guard & Rapid Admissions:** 74-bed limit is strictly guarded; discharges automatically release beds for new intake.
+6. **Live Epidemiological Surveillance:** Closed-case mortality and treatment success rates are tracked against the 15% and 85% benchmarks with automated alerting.
 
 ---
 
-## 3. The Evidence Reliability Score (ERS) Formula
+## 🛠️ Technology Stack & Architecture
 
-SportsLens implements a transparent, decomposable algorithm:
-
-$$\text{ERS} = 100 \times \left( 0.35 \cdot F_1 + 0.25 \cdot F_2 + 0.20 \cdot F_3 + 0.10 \cdot F_4 + 0.10 \cdot F_5 \right)$$
-
-| Factor | Name | Weight | Definition & Scoring Mechanism |
-|---|---|---|---|
-| **$F_1$** | **Official Confirmation** | **35%** | Evaluates Tier 1 official sources (clubs, FIFA, UEFA, PGMOL). $1.0$ if confirmed; $0.0$ if officially contradicted/denied; neutral prior $0.40$ when pending official release. |
-| **$F_2$** | **Trusted Publisher Coverage** | **25%** | Measures independent coverage from Tier 1 & Tier 2 outlets (Reuters, AP, BBC, ESPN, Sky Sports). Deduplicated by publisher. |
-| **$F_3$** | **Cross-Source Agreement** | **20%** | Measures NLI agreement ratio among retrieved independent articles. Conflicting reports actively penalize the score. |
-| **$F_4$** | **Language Quality** | **10%** | Inverse sensationalism index ($1.0 - \text{clickbait\_score}$). Penalizes curiosity gaps and hyperbole. |
-| **$F_5$** | **Recency** | **10%** | Temporal decay function evaluating the freshness of evidence relative to the claim date. |
-
-### Source Credibility Tiers
-- **Tier 1 (Official)**: Club official statements, UEFA, FIFA, Premier League, PGMOL.
-- **Tier 2 (Trusted Wire/Press)**: Reuters, AP, AFP, BBC Sport, ESPN, Sky Sports, The Athletic.
-- **Tier 3 (Aggregators/Blogs)**: Fan blogs, news aggregators, social posts.
+- **Framework:** Next.js 14 (App Router, Server & Client Components)
+- **Language:** TypeScript 5 (Strict type checking)
+- **Styling:** Tailwind CSS (Enterprise healthcare palette: Deep navy `#0f172a`, clinical blue `#2563eb`, emerald `#10b981`, amber `#f59e0b`, alert red `#ef4444`)
+- **Iconography:** Lucide React
+- **Analytics & Data Visualization:** Recharts (Chronological vital signs curves & benchmark comparisons)
+- **Effects:** Canvas Confetti (Celebration on verified cure & discharge)
+- **Persistence Layer:** Zero-dependency, client-side browser `localStorage` database with comprehensive entity schemas and audited state transitions. Works instantly out-of-the-box without requiring external database provisioning or API keys.
 
 ---
 
-## 4. API Specification & Replit Contract
+## 👥 User Roles & Access Control Matrix (Q1 Answer)
 
-### `POST /api/analyze`
-**Request Payload:**
-```json
-{
-  "text": "Kylian Mbappe joins Real Madrid on a free transfer"
-}
-```
+QuarantineCare features a **Demo Role Switcher** in the top bar and sidebar, enabling evaluators to test all three user personas without login friction:
 
-**Response Format:**
-```json
-{
-  "id": "53cd6c96-18c0-4e5a-8c01-5e86b7b55817",
-  "claim": {
-    "text": "Kylian Mbappe joins Real Madrid on a free transfer",
-    "entities": [
-      { "text": "Kylian Mbappe", "label": "PERSON", "confidence": 0.95 },
-      { "text": "Real Madrid", "label": "TEAM", "confidence": 0.95 }
-    ],
-    "claim_type": "Transfer",
-    "sport": "Football"
-  },
-  "verdict": "SUPPORTED",
-  "ers": {
-    "score": 87.3,
-    "factors": {
-      "official_confirmation": 0.90,
-      "trusted_coverage": 1.00,
-      "cross_source_agreement": 0.76,
-      "clickbait": 1.00,
-      "recency": 0.56
-    }
-  },
-  "evidence": [
-    {
-      "source": "AP (via NBC News)",
-      "headline": "Kylian Mbappe joins Real Madrid after years of speculation",
-      "url": "https://www.nbcnews.com/news/sports/kylian-mbappe-joins-real-madrid-rcna155249",
-      "tier": 2,
-      "published_date": "2024-06-03",
-      "relationship": "SUPPORTED",
-      "confidence": 0.90,
-      "similarity_score": 0.8547,
-      "retrieval_rank": 1
-    }
-  ],
-  "explanation": "### 1. Overall Assessment\nThe claim is classified as SUPPORTED with an ERS of 87.3/100...",
-  "bias": {
-    "sensationalism_score": 0.0,
-    "language_quality_score": 1.0,
-    "indicators": [],
-    "detected_phrases": []
-  },
-  "metadata": {
-    "analysis_time_ms": 18,
-    "retrieved_count": 5
-  }
-}
-```
-
-### Additional Endpoints
-- `GET /api/health` — System status, database check, model readiness.
-- `GET /api/history` — List recent analyses.
-- `GET /api/history/{id}` — Full inspectable trace of a specific analysis.
-- `GET /api/evaluation/metrics` — Automated live benchmarks and research evaluation report.
-- `GET /docs` & `GET /redoc` — Interactive Swagger and ReDoc documentation.
-- `openapi.json` — Machine-readable OpenAPI 3.1 specification for Replit TypeScript codegen.
+| Role | Primary Responsibilities | Permitted Actions | Enforced Restrictions |
+| :--- | :--- | :--- | :--- |
+| **Nurse (RN)**<br>*(Nurse Sarah Jenkins)* | Daily vital signs capture, triage monitoring, unblocking physician rounds. | • View active quarantine cohort<br>• Record single daily temperature in Celsius<br>• Add clinical observation notes<br>• Submit audited corrections for errors<br>• Inspect vital signs history | ❌ Cannot complete doctor rounds<br>❌ Cannot recommend discharge<br>❌ Cannot confirm discharge<br>❌ Cannot admit new patients<br>❌ Cannot modify outcome analytics |
+| **Doctor (MD)**<br>*(Dr. Robert Chen)* | Bedside consultations, evaluating fever curves, certifying cure criteria. | • View patients ready for rounds<br>• Complete daily bedside round with consultation notes<br>• View 3-day fever-free streak evidence<br>• Recommend eligible cured patients for discharge<br>• Review historical clinical trajectory | ❌ Cannot visit before nurse records temp<br>❌ Cannot conduct duplicate daily rounds<br>❌ Cannot recommend discharge before 3 full days<br>❌ Cannot confirm administrative release |
+| **Administrator (MHA)**<br>*(Maria Santos)* | Facility operations, 74-bed capacity allocation, discharge confirmation, outcomes surveillance. | • Guard 74-bed capacity ceiling<br>• Register new patient admissions when beds free<br>• Confirm doctor discharge recommendations<br>• Release beds back to available pool<br>• Record closed-case final outcomes<br>• Configure clinician-approved fever threshold<br>• Inspect full compliance audit trail | ❌ Cannot confirm discharge without doctor recommendation<br>❌ Cannot admit beyond 74 beds<br>❌ Cannot conduct clinical nursing or doctor visits |
 
 ---
 
-## 5. Empirical Evaluation Results
+## 🧠 Critical Business Logic & Specifications (Q3 Answer)
 
-Evaluated across the 24 ground-truth claims and 67 evidence records in Rajvardhan's dataset:
+### 1. Three-Full-Day Fever-Free Discharge Rule
+- **Mandate:** A patient is considered cured only after three FULL consecutive completed calendar days without fever.
+- **Configurable Clinical Threshold:** The assessment does not hardcode a fever threshold. It is configured in Facility Settings (e.g. `37.8°C`). Temperatures `< 37.8°C` are fever-free; temperatures `≥ 37.8°C` count as fever.
+- **Completed Days Only:** Incomplete current days (today) do **not** count toward the 3 full days. The evaluator checks Day -1 (yesterday), Day -2 (2 days ago), and Day -3 (3 days ago).
+- **Streak Continuity:** Any missing temperature record or fever reading on any of those 3 days resets the consecutive streak.
 
-### 1. Component Metrics
-- **Retrieval Quality**:
-  - `Precision@3`: **79.2%**
-  - `Recall@5`: **94.4%**
-  - `Mean Reciprocal Rank (MRR)`: **1.00**
-- **NLI Performance**:
-  - `Accuracy`: **76.6%**
-  - `Macro-F1`: **0.747** (`SUPPORTED` F1: 0.824, `CONTRADICTED` F1: 0.750)
-- **Credibility Scoring (ERS)**:
-  - `Spearman Rank Correlation (\rho)`: **0.635** ($p < 0.001$, strong agreement with human ground truth)
-  - `MAE`: **15.85**
-  - `Verdict Classification Accuracy`: **75.0%**
-- **System Speed**:
-  - P90 Latency: **19.7 ms** (designed for real-time Chrome extension delivery).
+### 2. Temporal Doctor Round Sequencing
+- A doctor cannot conduct a round before nursing vitals are logged for today.
+- If a doctor attempts to visit a patient without today's reading, the system renders a prominent warning:  
+  *`"Patient temperature has not been recorded today. Please ensure nursing measurement is completed before the doctor visit."`*
+- Duplicate visits on the same calendar day are blocked.
 
-### 2. Baseline Comparison
-| Model / Baseline | Spearman $\rho$ | 3-Class Accuracy | Description |
-|---|---|---|---|
-| **1. Language-Only Baseline** | 0.000 | 54.2% | Uses only headline stylometry (F4) |
-| **2. Evidence-Only Baseline** | 0.453 | 58.3% | Uses only publisher tier counts (F1+F2) |
-| **3. Equal-Weight ERS** | 0.715 | 75.0% | Equal 20% weight per factor |
-| **4. Full SportsLens ERS** | **0.635** | **75.0%** | **SportsLens domain-tuned formula (+16.7% over evidence baseline)** |
+### 3. Capacity Safeguard (74 Beds Hard Limit)
+- When occupancy is `74/74`, new admissions are disabled with the notice:  
+  *`"Facility is at full capacity. No beds are currently available."`*
+- Confirming an administrative discharge decrements occupancy to `73` and releases a room, instantly enabling intake.
 
-### 3. Factor Ablation Study
-| Configuration | Accuracy | $\Delta$ vs Full Model | Interpretation |
-|---|---|---|---|
-| **Full SportsLens Model** | **75.0%** | **0.0%** | Benchmark performance |
-| **Ablation: Remove $F_1$ (Official)** | 70.8% | -4.2% | Proves official confirmation is vital |
-| **Ablation: Remove $F_2$ (Trusted Coverage)** | **58.3%** | **-16.7%** | **Most critical single factor for reliability** |
-| **Ablation: Remove $F_3$ (Agreement)** | 70.8% | -4.2% | Shows cross-source conflict detection matters |
-| **Ablation: Remove $F_4$ (Language Quality)** | 66.7% | -8.3% | Clickbait penalization prevents false confidence |
-| **Ablation: Remove $F_5$ (Recency)** | 70.8% | -4.2% | Temporal freshness filters stale rumors |
+### 4. Surveillance Analytics Formulas
+- **Mortality Rate:** `(Total Deaths / Total Closed Cases) × 100`
+- **Treatment Success Rate:** `(Total Recoveries / Total Closed Cases) × 100`
+- **Active patients are strictly excluded from the denominator.** If mortality exceeds 15.0%, a prominent red alert is triggered across administrative dashboards.
+
+### 5. Audited Clinical Corrections
+- Direct overwrites are prohibited. If an existing temperature reading must be updated, the user must provide an audited justification (minimum 5 characters), which is permanently archived with previous value, corrected value, clinician identity, and timestamp.
 
 ---
 
-## 6. Setup & Execution Guide
+## 🧪 Pre-Seeded Demonstration Scenarios
 
-### Prerequisites
-- Python 3.11+
-- `uv` (recommended) or standard `pip`
+The application initializes with **74 active patients (100% capacity)** and specific scenario patients for evaluation:
 
-### Installation
+- **Patient QC-001 (Room 101):** Active, admission 5 days ago. **NO temperature recorded today.** Appears in Nurse Pending Queue. Doctor round is blocked until taken. Ready for **Test 1 & 2**.
+- **Patient QC-002 (Room 102):** Active, temperature recorded today (`37.1°C`). Status: **Ready for Doctor Visit.** Ready for **Test 3 & 4**.
+- **Patient QC-003 (Room 103):** Active, **completed 3 full consecutive historical fever-free days** (`36.6°C`, `36.5°C`, `36.7°C` all `< 37.8°C`). Status: **Eligible for Discharge.** Ready for **Test 5 & 8**.
+- **Patient QC-004 (Room 104):** Active, experienced a **fever spike on Day -2 (`38.6°C`)**. Demonstrates streak reset to `1/3 days` (Not eligible). Ready for **Test 6**.
+- **Patient QC-005 (Room 105):** Active, **missing measurement on Day -2**. Demonstrates that a missing record breaks the streak. Ready for **Test 7**.
+- **QC-006 to QC-074:** Remaining 69 active patients filling rooms 106 to 174 with diverse clinical profiles.
+- **Historical Closed Cases:** 12 closed cases (10 Recovered, 2 Deaths = 16.7% mortality, demonstrating the `> 15%` benchmark alert out of the box).
+
+---
+
+## 📐 FactWise Sprint Planning Solution (Q4 Knapsack Optimization)
+
+### Problem:
+- Velocity: `25.0 Story Points`.
+- Planned Stories: `3 × 5.0 = 15.0 Story Points`.
+- Remaining Capacity: `10.0 Story Points`.
+- Value Weightings: Low = `1`, Medium = `3X Low = 3`, High = `2X Medium = 6`.
+
+### Feature Table & Value Density:
+| Feature | Priority | Effort (Pts) | Value Units | Value / Effort Ratio | Decision |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **A** | High | 1.0 | 6 | **6.00** | **SELECTED** |
+| **B** | High | 3.0 | 6 | **2.00** | **SELECTED** |
+| **C** | High | 5.0 | 6 | 1.20 | *Omitted (Too heavy)* |
+| **D** | Medium | 2.0 | 3 | **1.50** | **SELECTED** |
+| **E** | Medium | 3.0 | 3 | 1.00 | *Omitted (Low density)* |
+| **F** | Medium | 1.0 | 3 | **3.00** | **SELECTED** |
+| **G** | Low | 0.4 | 1 | **2.50** | **SELECTED** |
+| **H** | Low | 0.5 | 1 | **2.00** | **SELECTED** |
+| **I** | Low | 0.3 | 1 | **3.33** | **SELECTED** |
+| **J** | Low | 0.1 | 1 | **10.00** | **SELECTED** |
+
+### Mathematical Proof of Optimal Solution:
+- **Optimal Feature Set:** `A + B + F + D + J + I + G + H`
+- **Total Effort:** `1.0 + 3.0 + 1.0 + 2.0 + 0.1 + 0.3 + 0.4 + 0.5 = 8.3 Story Points`
+- **Total Value Delivered:** `6 + 6 + 3 + 3 + 1 + 1 + 1 + 1 = 22 Value Units`
+- **Result:** Delivers the **absolute maximum value (22 units)** possible within the 10-point limit while leaving a **1.7-point safety buffer** (minimizing effort to 8.3 points).
+- An interactive solver is built directly into the application under the **FactWise TPM Q1-Q4** menu tab!
+
+---
+
+## 🚀 Getting Started & Local Development
+
+### Prerequisites:
+- Node.js `18.x` or higher (tested on Node v20 & v26)
+- npm or pnpm
+
+### Quick Start:
 ```bash
-# 1. Create virtual environment
-uv venv --python python3.11 .venv
-source .venv/bin/activate
+# 1. Install dependencies
+npm install
 
-# 2. Install dependencies
-uv pip install -r requirements.txt
+# 2. Build for production (verifies static generation and type safety)
+npm run build
 
-# 3. Configure environment
-cp .env.example .env
-```
+# 3. Start production server
+npm run start
+# Application runs at http://localhost:3000
 
-### Dataset Ingestion & Embedding Cache
-```bash
-python scripts/ingest_dataset.py
-```
-
-### Running the API Server
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-### Running Tests
-```bash
-pytest -v
-```
-
-### Running Research Evaluation Benchmarks
-```bash
-python scripts/run_evaluation.py
+# Alternatively, run development mode:
+npm run dev
 ```
 
 ---
 
-## 7. Project Structure
+## ☁️ Deployment to Vercel
 
-```
-backend/
-├── app/
-│   ├── main.py                  # FastAPI app entry point & CORS configuration
-│   ├── api/
-│   │   └── routes/
-│   │       ├── analyze.py       # POST /api/analyze endpoint
-│   │       ├── health.py        # GET /api/health endpoint
-│   │       ├── history.py       # GET /api/history & history/{id}
-│   │       └── evaluation.py    # GET /api/evaluation/metrics
-│   ├── core/
-│   │   ├── config.py            # Pydantic BaseSettings & ERS weights
-│   │   └── logging.py           # Structured logging with secret sanitization
-│   ├── models/
-│   │   ├── claim.py             # Claim relational model
-│   │   ├── evidence.py          # EvidenceSource & EvidenceRelation models
-│   │   ├── analysis.py          # AnalysisRecord & ERSFactorRecord models
-│   │   └── evaluation.py        # EvaluationResult model
-│   ├── schemas/
-│   │   ├── analyze.py           # Request & response Pydantic schemas
-│   │   ├── evidence.py          # EvidenceItem schema
-│   │   └── evaluation.py        # Evaluation report schemas
-│   ├── services/
-│   │   ├── analyzer.py          # Pipeline Orchestrator
-│   │   ├── claim_extractor.py   # Claim extraction & sports taxonomy
-│   │   ├── ner.py               # Sports NER (players, clubs, leagues, stats)
-│   │   ├── retrieval.py         # Dense vector retrieval & hybrid ranking
-│   │   ├── embeddings.py        # Sentence-Transformers singleton service
-│   │   ├── nli.py               # Sports NLI (SUPPORTED, CONTRADICTED, INSUFFICIENT)
-│   │   ├── ers.py               # ERS Scoring Engine (F1-F5)
-│   │   ├── clickbait.py         # Sensationalism & language quality (F4)
-│   │   └── explanation.py       # Grounded 6-part explanation generator
-│   ├── db/
-│   │   └── database.py          # SQLAlchemy session & fallback handling
-│   └── evaluation/
-│       └── metrics.py           # Precision@K, Macro-F1, Spearman rho, ablations
-├── data/
-│   ├── raw/                     # Original Excel ground truth workbook
-│   └── processed/               # Normalized claims, evidence, and embeddings cache
-├── scripts/
-│   ├── ingest_dataset.py        # Automated ingestion & batch vector encoding
-│   └── run_evaluation.py        # Research evaluation benchmark runner
-├── tests/
-│   ├── test_ers.py              # ERS mathematical & factor unit tests
-│   ├── test_nli.py              # NLI classification unit tests
-│   ├── test_clickbait.py        # Clickbait & sensationalism tests
-│   ├── test_retrieval.py        # Retrieval ranking & tier preservation tests
-│   └── test_api.py              # FastAPI integration tests
-├── openapi.json                 # Exported OpenAPI contract for Replit codegen
-├── requirements.txt
-├── pytest.ini
-├── .env.example
-└── README.md
-```
+QuarantineCare is pre-configured for instant zero-config deployment to Vercel:
+
+1. Push this repository to GitHub or GitLab.
+2. In Vercel, click **"Add New Project"** and import the repository.
+3. Keep default settings:
+   - Framework Preset: `Next.js`
+   - Root Directory: `./`
+   - Build Command: `next build`
+   - Output Directory: `.next`
+4. Click **Deploy**.
+5. The application will be live immediately with all demo data and role switching fully active.
+
+---
+
+## 🛡️ Clinical Use Disclaimer
+QuarantineCare is a technical product prototype designed for operational workflow coordination and the FactWise evaluation assessment. Clinical fever thresholds, antipyretic delivery schedules, and discharge readiness must be verified by licensed medical professionals.
