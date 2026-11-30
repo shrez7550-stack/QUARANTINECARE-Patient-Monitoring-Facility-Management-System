@@ -126,7 +126,7 @@ The application initializes with **74 active patients (100% capacity)** and spec
 - **Total Effort:** `1.0 + 3.0 + 1.0 + 2.0 + 0.1 + 0.3 + 0.4 + 0.5 = 8.3 Story Points`
 - **Total Value Delivered:** `6 + 6 + 3 + 3 + 1 + 1 + 1 + 1 = 22 Value Units`
 - **Result:** Delivers the **absolute maximum value (22 units)** possible within the 10-point limit while leaving a **1.7-point safety buffer** (minimizing effort to 8.3 points).
-- An interactive solver is built directly into the application under the **FactWise TPM Q1-Q4** menu tab!
+- The comprehensive mathematical proof, formula, and step-by-step breakdown are documented in [FACTWISE_TPM_SUBMISSION.md](./FACTWISE_TPM_SUBMISSION.md).
 
 ---
 
