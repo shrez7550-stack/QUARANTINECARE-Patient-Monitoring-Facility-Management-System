@@ -1,7 +1,7 @@
 # QUARANTINECARE
 ### Patient Monitoring and Facility Management System
 
-> **Developed for the FactWise Technical Product Manager Campus Assessment**  
+> 
 > *A production-ready Next.js 14, React 18, TypeScript, and Tailwind CSS enterprise healthcare application designed for viral quarantine operations, clinical triage, physician round coordination, 3-day fever-free discharge verification, and epidemiological surveillance.*
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fshrez7550-stack%2FQUARANTINECARE-Patient-Monitoring-Facility-Management-System)
